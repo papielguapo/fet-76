@@ -49,17 +49,17 @@ FetEditor::FetEditor(FetProcessor& p):AudioProcessorEditor(p),processor(p){
         auto& l=labels[i];canvas.addAndMakeVisible(l);l.setText(titles[i],juce::dontSendNotification);l.setJustificationType(juce::Justification::centred);l.setFont(font(i<4?12:9,true));}
     const char* rnames[]={"20","12","8","4"};const int rvalues[]={3,2,1,0};for(size_t i=0;i<ratios.size();++i){auto& b=ratios[i];canvas.addAndMakeVisible(b);b.setButtonText(rnames[i]);b.setName(juce::String("Ratio ")+rnames[i]);b.setTooltip("Click selects ratio. Ctrl + click toggles latched All mode; Ctrl + click again restores the previous ratio.");const int value=rvalues[i];b.onClick=[this,value]{processor.pressRatio(value,juce::ModifierKeys::getCurrentModifiersRealtime().isCtrlDown());timerCallback();};}
     const char* mnames[]={"GR","IN","OUT"};for(size_t i=0;i<meters.size();++i){auto& b=meters[i];canvas.addAndMakeVisible(b);b.setButtonText(mnames[i]);b.setName(juce::String("Meter ")+mnames[i]);b.onClick=[this,i]{choice("meter",static_cast<int>(i));};}
-    const char* snames[]={"BLACK","GREY"};for(size_t i=0;i<skins.size();++i){auto& b=skins[i];canvas.addAndMakeVisible(b);b.setButtonText(snames[i]);b.setName(juce::String("Panel finish ")+snames[i]);b.onClick=[this,i]{choice("skin",static_cast<int>(i));};}
+    canvas.addAndMakeVisible(modeButton);modeButton.setName("Model and finish");modeButton.setTooltip("Click to switch Blacky + Black panel / Bluey + Grey panel together.");modeButton.onClick=[this]{choice("model",processor.state.getRawParameterValue("model")->load()>.5f?0:1);};
     for(auto* b:{&power,&compOff,&external})canvas.addAndMakeVisible(b);
     power.onClick=[this]{choice("bypass",processor.state.getRawParameterValue("bypass")->load()>.5f?0:1);};compOff.onClick=[this]{choice("compOff",processor.state.getRawParameterValue("compOff")->load()>.5f?0:1);};external.onClick=[this]{choice("ext",processor.state.getRawParameterValue("ext")->load()>.5f?0:1);};
-    canvas.addAndMakeVisible(model);model.setName("Audio model");model.addItemList({"Blacky","Bluey"},1);modelAttachment=std::make_unique<juce::AudioProcessorValueTreeState::ComboBoxAttachment>(p.state,"model",model);model.setTooltip("Audio model. Independent of the Black / Grey panel finish.");
     setResizable(true,true);setResizeLimits(320,83,1440,372);getConstrainer()->setFixedAspectRatio(w/h);setSize(initial,juce::roundToInt(initial*h/w));timerCallback();startTimerHz(30);
 }
 FetEditor::~FetEditor(){stopTimer();setLookAndFeel(nullptr);}
 void FetEditor::choice(const char* id,int value){auto* a=processor.state.getParameter(id);a->beginChangeGesture();a->setValueNotifyingHost(a->convertTo0to1(static_cast<float>(value)));a->endChangeGesture();timerCallback();}
 void FetEditor::timerCallback(){
-    const int theme=juce::roundToInt(processor.state.getRawParameterValue("skin")->load()),mode=juce::roundToInt(processor.state.getRawParameterValue("meter")->load()),ratio=juce::roundToInt(processor.state.getRawParameterValue("ratio")->load());const int rv[]={3,2,1,0};
-    for(size_t i=0;i<ratios.size();++i)ratios[i].setToggleState(ratio==4||ratio==rv[i],juce::dontSendNotification);for(size_t i=0;i<meters.size();++i)meters[i].setToggleState(mode==static_cast<int>(i),juce::dontSendNotification);for(size_t i=0;i<skins.size();++i)skins[i].setToggleState(theme==static_cast<int>(i),juce::dontSendNotification);
+    const int theme=juce::roundToInt(processor.state.getRawParameterValue("model")->load()),mode=juce::roundToInt(processor.state.getRawParameterValue("meter")->load()),ratio=juce::roundToInt(processor.state.getRawParameterValue("ratio")->load());const int rv[]={3,2,1,0};
+    for(size_t i=0;i<ratios.size();++i)ratios[i].setToggleState(ratio==4||ratio==rv[i],juce::dontSendNotification);for(size_t i=0;i<meters.size();++i)meters[i].setToggleState(mode==static_cast<int>(i),juce::dontSendNotification);
+    modeButton.setButtonText(theme==0?"BLACKY / BLACK":"BLUEY / GREY");modeButton.setToggleState(theme==1,juce::dontSendNotification);
     power.setToggleState(processor.state.getRawParameterValue("bypass")->load()<.5f,juce::dontSendNotification);compOff.setToggleState(processor.state.getRawParameterValue("compOff")->load()>.5f,juce::dontSendNotification);external.setToggleState(processor.state.getRawParameterValue("ext")->load()>.5f,juce::dontSendNotification);
     if(lastTheme!=theme){lastTheme=theme;look.grey=theme==1;for(size_t i=0;i<labels.size();++i){labels[i].setColour(juce::Label::textColourId,i<4&&theme==1?dark:light);const bool blue=(theme==1)!=(i>=4);knobs[i].setColour(juce::Slider::textBoxTextColourId,blue?juce::Colour(0xff42b4ff):juce::Colour(0xffffa239));}canvas.repaint();}
     float target=mode==0?-processor.reduction.load():juce::jlimit(-24.0f,6.0f,(mode==1?processor.inputMeter.load():processor.outputMeter.load())+18);needle+=(target-needle)*.22f;repaint();
@@ -69,9 +69,9 @@ void FetEditor::resized(){canvas.setBounds(0,0,960,248);canvas.setTransform(juce
     labels[2].setBounds(370,13,94,17);knobs[2].setBounds(370,26,94,72);labels[3].setBounds(370,98,94,17);knobs[3].setBounds(370,111,94,70);
     for(int i=0;i<4;++i)ratios[static_cast<size_t>(i)].setBounds(485,38+i*30,45,24);
     for(int i=0;i<3;++i)meters[static_cast<size_t>(i)].setBounds(808,38+i*34,44,26);power.setBounds(878,62,47,45);
-    model.setBounds(30,209,111,25);compOff.setBounds(156,211,85,23);external.setBounds(251,211,70,23);
+    compOff.setBounds(30,211,85,23);external.setBounds(130,211,70,23);
     for(int i=4;i<7;++i){const int x=350+(i-4)*82;labels[static_cast<size_t>(i)].setBounds(x,192,70,12);knobs[static_cast<size_t>(i)].setBounds(x,202,70,43);}
-    skins[0].setBounds(741,210,85,25);skins[1].setBounds(831,210,85,25);
+    modeButton.setBounds(741,210,175,25);
 }
 void FetEditor::paint(juce::Graphics& g){g.addTransform(juce::AffineTransform::scale(getWidth()/w));const bool grey=look.grey;const auto text=grey?dark:light;
     g.setImageResamplingQuality(juce::Graphics::highResamplingQuality);g.drawImage(metalImage(),{0,0,w,panelH});g.setColour(juce::Colours::black.withAlpha(grey?.10f:.77f));g.fillRect(0.0f,0.0f,w,panelH);
@@ -90,5 +90,5 @@ void FetEditor::paint(juce::Graphics& g){g.addTransform(juce::AffineTransform::s
         juce::Path reflection;reflection.startNewSubPath(570,47);reflection.lineTo(701,47);reflection.lineTo(644,139);reflection.lineTo(570,139);reflection.closeSubPath();g.setGradientFill(juce::ColourGradient(juce::Colours::white.withAlpha(.16f),570,47,juce::Colours::transparentWhite,680,130,false));g.fillPath(reflection);
     }
     g.setColour(text.withAlpha(.7f));g.setFont(font(8,true));g.drawText("FAST",443,55,28,11,juce::Justification::centredRight);g.drawText("FAST",443,140,28,11,juce::Justification::centredRight);
-    g.setColour(juce::Colour(0xff151719));g.fillRect(0.0f,panelH,w,h-panelH);g.setColour(juce::Colour(0xff535759));g.drawLine(0,panelH,w,panelH,1);g.setColour(light);g.setFont(font(8,true));g.drawText("AUDIO MODEL",30,192,111,13,juce::Justification::centred);g.drawText("PANEL FINISH",741,191,175,13,juce::Justification::centred);sv::drawPersonalSignature(g,{617,209,84,21},light);
+    g.setColour(juce::Colour(0xff151719));g.fillRect(0.0f,panelH,w,h-panelH);g.setColour(juce::Colour(0xff535759));g.drawLine(0,panelH,w,panelH,1);g.setColour(light);g.setFont(font(8,true));g.drawText("MODEL / FINISH",741,191,175,13,juce::Justification::centred);sv::drawPersonalSignature(g,{617,209,84,21},light);
 }

@@ -6,13 +6,13 @@ El banner del frontal queda sin nombre. El plugin aparece como **FET 76** en el 
 
 ## BLACK
 
-Knobs principales naranjas e inferiores azules.
+Modo Blacky: frontal negro, knobs principales naranjas e inferiores azules.
 
 ![Skin BLACK con knobs naranjas y controles inferiores azules](Preview-Black.png)
 
 ## GREY
 
-Knobs principales azules e inferiores naranjas. El cambio de acabado no altera el audio.
+Modo Bluey: frontal gris, knobs principales azules e inferiores naranjas. El botón único cambia modelo de audio y acabado juntos.
 
 ![Skin GREY con knobs azules y controles inferiores naranjas](Preview-Grey.png)
 
@@ -34,7 +34,7 @@ Descarga el paquete Windows desde [Releases](https://github.com/papielguapo/fet-
 - **Power:** apagado equivale a bypass suavizado.
 - **VU:** modos GR, IN y OUT. En nivel usa una lectura de pico con referencia visual de 0 VU = −18 dBFS y balística propia; no es un medidor VU calibrado contra el hardware.
 - **Franja inferior:** Mix, Trim, HPF de detector y sidechain externo. Sin bus externo conectado, usa el detector interno.
-- **Audio Model:** Blacky / Bluey. Es independiente del selector visual BLACK / GREY.
+- **Model / Finish:** un solo botón alterna **BLACKY / BLACK** y **BLUEY / GREY**. Cambia simultáneamente el modelo de audio, el frontal y los colores de los knobs. Sustituye a los dos selectores independientes anteriores y funciona también al automatizar el modelo o recuperar una sesión.
 
 All activado:
 
@@ -73,8 +73,9 @@ Para usar un JUCE local, añade `-DJUCE_PATH="C:/SDK/JUCE"` al configurar.
 - Pruebas DSP de silencio, bypass, mezcla seca, atenuación, Comp Off, dirección del ataque, recuperación y estabilidad finita en 150 combinaciones de frecuencia/modelo/ratio/tiempo.
 - Pruebas de Ctrl + clic, enclavamiento de All, restauración del ratio anterior y cuatro botones visibles pulsados.
 - Restauración de estado, skin, modelo y tamaño; buses mono/estéreo y sidechain externo.
-- Audio idéntico muestra a muestra entre BLACK y GREY en la prueba de cambio de acabado.
-- pluginval 1.0.4 a nivel 5: **SUCCESS, código de salida 0** con la skin fotorrealista. La retirada posterior del texto del banner se recompiló y se comprobó visualmente; no se repitieron las pruebas DSP para ese cambio de dibujo.
+- Prueba del botón único en ambos sentidos, restauración del modelo y ausencia de los antiguos selectores en la interfaz.
+- El antiguo parámetro de skin se conserva como legado para compatibilidad con los estados anteriores; la apariencia actual siempre sigue al modelo.
+- pluginval 1.0.4 a nivel 5: **SUCCESS, código de salida 0** con la skin fotorrealista. La revisión 0.1.1 se valida de nuevo con el control unificado.
 
 El validador externo de Steinberg no se ejecutó. No se ha realizado una sesión manual en el DAW del usuario ni validado AAX o macOS.
 

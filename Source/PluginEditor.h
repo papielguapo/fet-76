@@ -23,11 +23,9 @@ private:
     std::array<juce::Label,7> labels;
     std::array<juce::TextButton,4> ratios;
     std::array<juce::TextButton,3> meters;
-    std::array<juce::TextButton,2> skins;
+    juce::TextButton modeButton {"BLACKY / BLACK"};
     juce::TextButton power {"POWER"},compOff {"COMP OFF"},external {"EXT SC"};
-    juce::ComboBox model;
     std::vector<std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment>> sliderAttachments;
-    std::unique_ptr<juce::AudioProcessorValueTreeState::ComboBoxAttachment> modelAttachment;
     juce::TooltipWindow tips {this,650};
     float needle=0;
     int lastTheme=-1;

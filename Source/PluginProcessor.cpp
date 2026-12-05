@@ -19,7 +19,7 @@ juce::AudioProcessorValueTreeState::ParameterLayout FetProcessor::layout(){
     c("ratio","Ratio",{"4:1","8:1","12:1","20:1","All"},0);c("model","Model",{"Blacky","Bluey"},0);
     f("mix","Mix (%)",0,100,.1f,100);f("trim","Output trim (dB)",-18,18,.1f,0);f("sc","Detector HPF (Hz)",20,500,1,20);
     b("compOff","Compressor off");b("bypass","Bypass");b("ext","External sidechain");
-    c("meter","Meter mode",{"Gain reduction","Input","Output"},0);c("skin","Panel finish",{"Black","Grey"},0);return p;
+    c("meter","Meter mode",{"Gain reduction","Input","Output"},0);c("skin","Panel finish (legacy)",{"Black","Grey"},0);return p;
 }
 bool FetProcessor::isBusesLayoutSupported(const BusesLayout& l)const{
     auto m=l.getMainInputChannelSet();if(m!=l.getMainOutputChannelSet()||(m!=juce::AudioChannelSet::mono()&&m!=juce::AudioChannelSet::stereo()))return false;

@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(Fet76 VERSION 0.1.0 LANGUAGES C CXX)
+project(Fet76 VERSION 0.1.1 LANGUAGES C CXX)
 set(JUCE_PATH "" CACHE PATH "Local JUCE checkout")
 if(JUCE_PATH)
   add_subdirectory("${JUCE_PATH}" "${CMAKE_BINARY_DIR}/JUCE")
