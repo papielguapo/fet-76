@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(Fet76 VERSION 0.1.1 LANGUAGES C CXX)
+project(Fet76 VERSION 0.1.2 LANGUAGES C CXX)
 set(JUCE_PATH "" CACHE PATH "Local JUCE checkout")
 if(JUCE_PATH)
   add_subdirectory("${JUCE_PATH}" "${CMAKE_BINARY_DIR}/JUCE")
@@ -13,7 +13,7 @@ juce_add_plugin(Fet76 COMPANY_NAME "papielguapo" BUNDLE_ID "com.papielguapo.fet7
   FORMATS VST3 Standalone VST3_CATEGORIES Fx Dynamics IS_SYNTH FALSE
   NEEDS_MIDI_INPUT FALSE NEEDS_MIDI_OUTPUT FALSE IS_MIDI_EFFECT FALSE COPY_PLUGIN_AFTER_BUILD FALSE)
 target_sources(Fet76 PRIVATE Source/PluginProcessor.cpp Source/PluginEditor.cpp)
-juce_add_binary_data(FetSkin HEADER_NAME FetSkinData.h NAMESPACE FetSkinData SOURCES Assets/KnobReal.png Assets/MetalReal.png)
+juce_add_binary_data(FetSkin HEADER_NAME FetSkinData.h NAMESPACE FetSkinData SOURCES Assets/HeatMetal.jpg)
 target_compile_features(Fet76 PUBLIC cxx_std_17)
 target_compile_definitions(Fet76 PUBLIC JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0 JUCE_VST3_CAN_REPLACE_VST2=0)
 target_link_libraries(Fet76 PRIVATE FetSkin juce::juce_audio_utils

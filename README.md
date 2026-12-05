@@ -84,3 +84,6 @@ El validador externo de Steinberg no se ejecutó. No se ha realizado una sesión
 Interfaz y recursos visuales propios; firma personal reutilizada del proyecto [Console Link](https://github.com/papielguapo/console-link). Las observaciones de coeficientes utilizadas se documentan en `Source/RecoveredTables.h`. Los informes y trazas locales del análisis no forman parte del repositorio público.
 
 JUCE conserva su licencia comercial o AGPLv3; consulta [el aviso de licencia](ThirdParty/JUCE-LICENSE.md) antes de distribuir un derivado.
+
+### Skin 0.1.2
+Materiales y knobs compartidos con BUS COMP: textura real rotatoria, aros metalicos, frontal con relieve y VU con sombras de cristal.
