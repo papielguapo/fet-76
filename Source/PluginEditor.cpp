@@ -13,6 +13,23 @@ juce::Image softwareImage(const void* data,int bytes){
 const juce::Image& hardwareArtwork(){static const auto image=softwareImage(FetSkinData::HeatMetal_jpg,FetSkinData::HeatMetal_jpgSize);return image;}
 const juce::Image& knobImage(){static const auto image=hardwareArtwork().getClippedImage({568,694,368,368});return image;}
 const juce::Image& metalImage(){static const auto image=hardwareArtwork().getClippedImage({100,305,1300,70});return image;}
+void drawBusMeter(juce::Graphics& g,float meterValue){
+    juce::Graphics::ScopedSaveState saved(g);
+    g.addTransform(juce::AffineTransform::translation(-92.0f,-68.0f).scaled(212.0f/235.0f,98.0f/118.0f).translated(567.0f,44.0f));
+    const juce::Rectangle<float> window(92,68,235,118);
+    g.setGradientFill(juce::ColourGradient(juce::Colour(0xff16191a),92,68,juce::Colour(0xff51504a),210,186,false));g.fillRoundedRectangle(window,5);g.setColour(juce::Colour(0xff77756b));g.drawRoundedRectangle(window,5,1.3f);g.setColour(juce::Colours::black);g.drawRoundedRectangle(window.reduced(3),3,2);
+    g.setColour(juce::Colours::white.withAlpha(.16f));g.drawLine(94,68,324,68,.65f);g.setColour(juce::Colours::black.withAlpha(.8f));g.drawLine(94,187,324,187,1.6f);
+    const juce::Point<float> pivot(210,221);
+    {juce::Graphics::ScopedSaveState clip(g);g.reduceClipRegion(window.toNearestInt().reduced(5));
+        const auto point=[&](float a,float radius){return juce::Point<float>(pivot.x+std::sin(a)*radius,pivot.y-std::cos(a)*radius);};
+        for(int i=0;i<=20;++i){const float a=-.88f+i/20.0f*1.76f;const auto a1=point(a,127),a2=point(a,i%4==0?113.0f:120.0f);g.setColour(juce::Colour(0xffe6e2ce).withAlpha(i%4==0?1.0f:.55f));g.drawLine({a1,a2},i%4==0?1.5f:.65f);if(i%4==0){auto t=point(a,140);t.x=juce::jlimit(109.0f,309.0f,t.x);g.setFont(font(12));g.drawText(juce::String(i),juce::roundToInt(t.x)-12,juce::roundToInt(t.y)-8,24,16,juce::Justification::centred);}}
+        g.setColour(juce::Colour(0xffe6e2ce));g.setFont(font(14,true));g.drawText("dB",130,145,160,20,juce::Justification::centred);g.setFont(font(11,true));g.drawText("COMPRESSION",130,166,160,16,juce::Justification::centred);
+        const float angle=-.88f+juce::jlimit(0.0f,20.0f,meterValue)/20*1.76f;const auto tip=point(angle,129);g.setColour(juce::Colours::black.withAlpha(.45f));g.drawLine({pivot.translated(1,2),tip.translated(1,2)},3);g.setColour(juce::Colour(0xfffff1d0));g.drawLine({pivot,tip},1.6f);
+        g.setGradientFill(juce::ColourGradient(juce::Colours::white.withAlpha(.05f),100,75,juce::Colours::transparentWhite,180,185,false));g.fillRect(window);
+        juce::Path reflection;reflection.startNewSubPath(96,72);reflection.lineTo(252,72);reflection.lineTo(176,179);reflection.lineTo(96,179);reflection.closeSubPath();
+        g.setGradientFill(juce::ColourGradient(juce::Colours::white.withAlpha(.065f),100,73,juce::Colours::transparentWhite,192,178,false));g.fillPath(reflection);
+    }
+}
 void screw(juce::Graphics& g,float x,float y){g.setColour(juce::Colours::black.withAlpha(.6f));g.fillEllipse(x-6,y-5,13,13);g.setGradientFill(juce::ColourGradient(juce::Colour(0xffa0a2a3),x-5,y-6,juce::Colour(0xff252729),x+5,y+6,false));g.fillEllipse(x-6,y-6,12,12);g.setColour(juce::Colour(0xff0a0b0c));g.drawLine(x-3,y+3,x+3,y-3,1.8f);}
 }
 void RackLook::drawRotarySlider(juce::Graphics& g,int x,int y,int width,int height,float p,float start,float end,juce::Slider& slider){
@@ -65,7 +82,7 @@ void FetEditor::resized(){canvas.setBounds(0,0,960,248);canvas.setTransform(juce
     labels[0].setBounds(80,24,130,19);knobs[0].setBounds(77,42,136,127);labels[1].setBounds(225,24,130,19);knobs[1].setBounds(222,42,136,127);
     labels[2].setBounds(370,13,94,17);knobs[2].setBounds(370,26,94,72);labels[3].setBounds(370,98,94,17);knobs[3].setBounds(370,111,94,70);
     for(int i=0;i<4;++i)ratios[static_cast<size_t>(i)].setBounds(485,38+i*30,45,24);
-    for(int i=0;i<3;++i)meters[static_cast<size_t>(i)].setBounds(808,38+i*34,44,26);power.setBounds(878,62,47,45);
+    for(int i=0;i<3;++i)meters[static_cast<size_t>(i)].setBounds(808,38+i*34,44,26);power.setBounds(808,140,44,26);
     compOff.setBounds(30,211,85,23);external.setBounds(130,211,70,23);
     for(int i=4;i<7;++i){const int x=350+(i-4)*82;labels[static_cast<size_t>(i)].setBounds(x,192,70,12);knobs[static_cast<size_t>(i)].setBounds(x,202,70,43);}
     modeButton.setBounds(741,210,175,25);
@@ -82,17 +99,19 @@ void FetEditor::paint(juce::Graphics& g){g.addTransform(juce::AffineTransform::s
     g.setColour(text);g.setFont(font(9,true));g.drawText("RATIO",481,12,53,15,juce::Justification::centred);g.drawText("METER",803,16,54,15,juce::Justification::centred);g.drawText("STEREO LIMITING AMPLIFIER",560,160,225,17,juce::Justification::centred);
     for(int k=0;k<2;++k){const float cx=k==0?145.0f:290.0f,cy=95.0f;for(int i=0;i<=10;++i){const float a=juce::MathConstants<float>::pi*1.25f+i/10.0f*juce::MathConstants<float>::pi*1.5f;g.setColour(text.withAlpha(.8f));g.drawLine(cx+std::sin(a)*45,cy-std::cos(a)*45,cx+std::sin(a)*49,cy-std::cos(a)*49,.85f);}g.setFont(font(9));g.drawText("-INF",juce::roundToInt(cx)-65,130,29,12,juce::Justification::centred);g.drawText("0",juce::roundToInt(cx)+38,130,20,12,juce::Justification::centred);}
     const juce::Rectangle<float> meter(559,37,228,113),window(567,44,212,98);g.setColour(juce::Colours::black.withAlpha(.65f));g.fillRoundedRectangle(meter.translated(2,3),4);g.setGradientFill(juce::ColourGradient(juce::Colour(0xff64696b),559,37,juce::Colour(0xff07090a),559,150,false));g.fillRoundedRectangle(meter,4);
-    g.setGradientFill(juce::ColourGradient(juce::Colour(0xffb4a988),567,44,juce::Colour(0xfff1e4be),680,142,true));g.fillRoundedRectangle(window,2);g.setColour(juce::Colour(0xff272827));g.drawRoundedRectangle(window,2,1);
+    g.setGradientFill(juce::ColourGradient(juce::Colour(0xff16191a),567,44,juce::Colour(0xff51504a),680,142,true));g.fillRoundedRectangle(window,2);g.setColour(juce::Colour(0xff272827));g.drawRoundedRectangle(window,2,1);
     {juce::Graphics::ScopedSaveState clip(g);g.reduceClipRegion(window.toNearestInt().reduced(3));const juce::Point<float> pivot(673,164);const auto point=[&](float a,float r){return juce::Point<float>(pivot.x+std::sin(a)*r,pivot.y-std::cos(a)*r);};
-        const int mode=juce::roundToInt(processor.state.getRawParameterValue("meter")->load());const float ticks[]={-20,-10,-7,-5,-3,-1,0,1,3};
-        for(int i=0;i<=16;++i){float a=-.8f+i*.1f;auto p1=point(a,91),p2=point(a,i%2==0?80.0f:86.0f);g.setColour(i>12?juce::Colour(0xff923d2d):dark);g.drawLine({p1,p2},i%2==0?1.1f:.6f);if(i%2==0){auto t=point(a,102);g.setFont(font(8));g.drawText(juce::String(ticks[i/2],0),juce::roundToInt(t.x)-10,juce::roundToInt(t.y)-6,20,12,juce::Justification::centred);}}
-        g.setColour(dark);g.setFont(font(13,true));g.drawText("VU",621,104,104,18,juce::Justification::centred);g.setFont(font(7,true));g.drawText(mode==0?"GAIN REDUCTION":"0 VU = -18 dBFS",605,125,136,10,juce::Justification::centred);
+        const int mode=juce::roundToInt(processor.state.getRawParameterValue("meter")->load());const float ticks[]={-20,-10,-7,-5,-3,-1,0,1,3};const juce::Colour ink(0xffe6e2ce);
+        const int steps=mode==0?20:16;
+        for(int i=0;i<=steps;++i){const bool major=mode==0?i%4==0:i%2==0;float a=-.8f+i*1.6f/static_cast<float>(steps);auto p1=point(a,91),p2=point(a,major?80.0f:86.0f);g.setColour(mode==0?ink.withAlpha(major?1.0f:.55f):(i>12?juce::Colour(0xffdba390):ink));g.drawLine({p1,p2},major?1.1f:.6f);if(major){auto t=point(a,102);g.setFont(font(8));g.drawText(juce::String(mode==0?static_cast<float>(i):ticks[i/2],0),juce::roundToInt(t.x)-10,juce::roundToInt(t.y)-6,20,12,juce::Justification::centred);}}
+        g.setColour(ink);g.setFont(font(13,true));g.drawText(mode==0?"dB":"VU",621,104,104,18,juce::Justification::centred);g.setFont(font(7,true));g.drawText(mode==0?"COMPRESSION":"0 VU = -18 dBFS",605,125,136,10,juce::Justification::centred);
         float fraction=needle>=3?1.0f:0.0f;for(int i=1;i<9;++i)if(needle>=ticks[i-1]&&needle<=ticks[i]){fraction=(i-1+(needle-ticks[i-1])/(ticks[i]-ticks[i-1]))/8;break;}
-        auto tip=point(-.8f+fraction*1.6f,93);g.setColour(juce::Colours::black.withAlpha(.2f));g.drawLine({pivot.translated(1,1),tip.translated(1,1)},2.3f);g.setColour(juce::Colour(0xff48231e));g.drawLine({pivot,tip},1.15f);
-        juce::Path reflection;reflection.startNewSubPath(570,47);reflection.lineTo(701,47);reflection.lineTo(644,139);reflection.lineTo(570,139);reflection.closeSubPath();g.setGradientFill(juce::ColourGradient(juce::Colours::white.withAlpha(.16f),570,47,juce::Colours::transparentWhite,680,130,false));g.fillPath(reflection);
+        if(mode==0)fraction=juce::jlimit(0.0f,20.0f,-needle)/20.0f;auto tip=point(-.8f+fraction*1.6f,93);g.setColour(juce::Colours::black.withAlpha(.2f));g.drawLine({pivot.translated(1,1),tip.translated(1,1)},2.3f);g.setColour(juce::Colour(0xfffff1d0));g.drawLine({pivot,tip},1.15f);
+        juce::Path reflection;reflection.startNewSubPath(570,47);reflection.lineTo(701,47);reflection.lineTo(644,139);reflection.lineTo(570,139);reflection.closeSubPath();g.setGradientFill(juce::ColourGradient(juce::Colours::white.withAlpha(.065f),570,47,juce::Colours::transparentWhite,680,130,false));g.fillPath(reflection);
     }
     g.setColour(juce::Colours::white.withAlpha(.32f));g.drawLine(561,38,784,38,.7f);g.setColour(juce::Colours::black.withAlpha(.8f));g.drawRoundedRectangle(window.reduced(1),2,2);
     g.setGradientFill(juce::ColourGradient(juce::Colours::black.withAlpha(.23f),567,44,juce::Colours::transparentBlack,567,61,false));g.fillRect(567,44,212,17);
+    if(juce::roundToInt(processor.state.getRawParameterValue("meter")->load())==0)drawBusMeter(g,-needle);
     g.setColour(text.withAlpha(.7f));g.setFont(font(8,true));g.drawText("FAST",443,55,28,11,juce::Justification::centredRight);g.drawText("FAST",443,140,28,11,juce::Justification::centredRight);
     g.setColour(juce::Colour(0xff151719));g.fillRect(0.0f,panelH,w,h-panelH);g.setColour(juce::Colour(0xff535759));g.drawLine(0,panelH,w,panelH,1);g.setColour(light);g.setFont(font(8,true));g.drawText("MODEL / FINISH",741,191,175,13,juce::Justification::centred);sv::drawPersonalSignature(g,{617,209,84,21},light);
 }

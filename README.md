@@ -87,3 +87,5 @@ JUCE conserva su licencia comercial o AGPLv3; consulta [el aviso de licencia](Th
 
 ### Skin 0.1.2
 Materiales y knobs compartidos con BUS COMP: textura real rotatoria, aros metalicos, frontal con relieve y VU con sombras de cristal.
+
+VU oscuro de BUS COMP con aguja marfil. POWER compacto debajo de GR, IN y OUT.
